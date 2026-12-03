@@ -41,7 +41,7 @@ const fromb64=s=>new TextDecoder().decode(Uint8Array.from(atob(String(s).replace
 const b64url=str=>utf8b64(str).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64url=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return fromb64(s)};
 const siteBase=()=>location.origin+location.pathname.replace(/panel(\.html)?$/,'').replace(/index\.html$/,'');
-function guestFromURL(){const q=new URLSearchParams(location.search).get('i');if(!q)return null;try{const o=JSON.parse(unb64url(q));const n=Math.min(50,Math.max(1,parseInt(o.c)||1));return o.n?{name:String(o.n).slice(0,120),n,id:'u'}:null}catch(e){return null}}
+function guestFromURL(){const P=new URLSearchParams(location.search),k=P.get('g');if(k){const g=(S.guests||[]).find(x=>x.id==='i'+k);if(g)return{name:g.name,n:g.n,id:'u'}}const q=P.get('i');if(!q)return null;try{const o=JSON.parse(unb64url(q));const n=Math.min(50,Math.max(1,parseInt(o.c)||1));return o.n?{name:String(o.n).slice(0,120),n,id:'u'}:null}catch(e){return null}}
 
 /* ---------- GitHub ---------- */
 const DET=(()=>{const h=location.hostname;if(!h.endsWith('.github.io'))return{};const owner=h.split('.')[0];const seg=location.pathname.split('/').filter(Boolean)[0];return{owner,repo:seg&&!/\.html$/.test(seg)?seg:h}})();
@@ -64,7 +64,8 @@ function cal(e){const d=pd(e.date),t=pt(e.time)||{h:19,m:0};if(!d)return'';const
 const mapU=e=>https(e.map)||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.place+(e.addr?', '+e.addr:''));
 const waNum=()=>{const d=String(S.ev.wa||'').replace(/\D/g,'');return d.length===10?'57'+d:d};
 const wa=t=>waNum()?'https://wa.me/'+waNum()+'?text='+encodeURIComponent(t):'';
-const glink=g=>siteBase()+'?i='+b64url(JSON.stringify({n:g.name,c:g.n}));
+/* Enlace corto: ?g=<id> busca al invitado en datos.json. Si el id no es del panel, usa el enlace largo ?i= */
+const glink=g=>/^i[a-z0-9]+$/.test(g.id)?siteBase()+'?g='+g.id.slice(1):siteBase()+'?i='+b64url(JSON.stringify({n:g.name,c:g.n}));
 
 /* ---------- invitación ---------- */
 const ORN='<svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M0 7H48M72 7H120" stroke="currentColor" stroke-width=".8"/><path d="M60 1L66 7L60 13L54 7Z" fill="none" stroke="currentColor"/><circle cx="60" cy="7" r="1.6" fill="currentColor"/></svg>';
